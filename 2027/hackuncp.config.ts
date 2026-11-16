@@ -41,11 +41,14 @@ export interface Spot {
   y: number;
 }
 
-/** One question on the application form. `wide` spans both columns; `[text](url)` in a label becomes a link. */
+/**
+ * One question on the application form. `wide` spans both columns; `[text](url)` in a label becomes a link.
+ * A `file` question takes a PDF from the applicant's computer (up to 5 MB), which the forms script saves to Google Drive.
+ */
 export interface ApplyField {
   name: string;
   label: string;
-  type: "text" | "email" | "tel" | "number" | "url" | "select" | "textarea" | "chips" | "check";
+  type: "text" | "email" | "tel" | "number" | "url" | "select" | "textarea" | "chips" | "check" | "file";
   required?: boolean;
   options?: string[];
   autoComplete?: string;
@@ -60,7 +63,8 @@ export interface Sponsor {
   name: string;
   /** Path under /public. SVG, or PNG with a transparent background, looks best. */
   logo: string;
-  url: string;
+  /** null when the sponsor has no site to link to. */
+  url: string | null;
   tier: SponsorTier;
 }
 
@@ -496,6 +500,32 @@ export const config = {
     ] as { id: SponsorTier; slots: number }[],
     // TBD: confirmed 2027 sponsors, e.g. { name: "Acme", logo: "/sponsors/acme.svg", url: "https://acme.com", tier: "gold" }.
     list: [] as Sponsor[],
+    /** The 2026 sponsors, as listed on the 2026 Devpost page. They show with a thank-you until `list` has the 2027 sponsors. */
+    past: {
+      tag: "2026 sponsors",
+      thanks: `Thank you to the sponsors who made ${name} 2026 possible.`,
+      list: [
+        { name: "Major League Hacking", logo: "/sponsors/2026/mlh.png", url: "https://mlh.io" },
+        {
+          name: "UNC Pembroke College of Arts & Sciences",
+          logo: "/sponsors/2026/uncp-arts-sciences.png",
+          url: "https://www.uncp.edu/academics/colleges-and-schools/college-of-arts-and-sciences/index.html",
+        },
+        {
+          name: "UNC Pembroke Department of Mathematics and Computer Science",
+          logo: "/sponsors/2026/uncp-math-cs.png",
+          url: "https://www.uncp.edu/academics/colleges-and-schools/college-of-arts-and-sciences/mathematics-and-computer-science/index.html",
+        },
+        { name: "CodeCrafters", logo: "/sponsors/2026/codecrafters.png", url: "https://codecrafters.io" },
+        { name: "Byrd's Computer Service", logo: "/sponsors/2026/byrds-computer-service.png", url: "https://www.byrdscomputerservice.com" },
+        {
+          name: "UNC Pembroke Thomas College of Business and Economics",
+          logo: "/sponsors/2026/uncp-business.png",
+          url: "https://www.uncp.edu/academics/colleges-and-schools/thomas-college-of-business-and-economics/index.html",
+        },
+        { name: "Sakura Sky", logo: "/sponsors/2026/sakura-sky.png", url: null },
+      ] as Omit<Sponsor, "tier">[],
+    },
   },
 
   posts: {
@@ -558,8 +588,9 @@ export const config = {
     windowTitle: "apply.exe",
     product: `HackUNCP ${year} Setup`,
     /**
-     * TBD: where the built-in form sends answers: any URL that accepts a form POST
-     * (Formspree, Getform, Basin, a Google Apps Script…). Setting it opens applications.
+     * TBD: where the built-in form sends answers. Setting it opens applications. Use the same
+     * web app URL (ending in /exec) as `subscribe.action`: the forms script in apps-script/forms.gs
+     * saves each application as a row in the sheet's "Applications" tab. See "Connect the forms" in the README.
      */
     action: null as string | null,
     soon: {
@@ -616,7 +647,7 @@ export const config = {
           { name: "goals", label: "What do you want to build or learn at HackUNCP?", type: "textarea", required: true, wide: true },
           { name: "github", label: "GitHub", type: "url", placeholder: "https://github.com/…" },
           { name: "linkedin", label: "LinkedIn", type: "url", placeholder: "https://linkedin.com/in/…" },
-          { name: "resume", label: "Resume link (Google Drive, Dropbox…)", type: "url", wide: true },
+          { name: "resume", label: "Resume", type: "file", wide: true },
         ],
       },
       {
@@ -673,11 +704,11 @@ export const config = {
     button: "Join mailing list",
     fineprint: "We only email about HackUNCP. Unsubscribe anytime.",
     /**
-     * TBD: the web app URL (ending in /exec) of the waitlist script in apps-script/waitlist.gs,
-     * which saves each sign-up to a Google Sheet. See "Connect the waitlist" in the README.
+     * TBD: the web app URL (ending in /exec) of the forms script in apps-script/forms.gs,
+     * which saves each sign-up to a Google Sheet. See "Connect the forms" in the README.
      * While null, the form explains sign-ups open soon.
      */
-    action: null as string | null,
+    action: "https://script.google.com/macros/s/AKfycbxPaoe-3lzJG7SKXpJJZD9KyjxNywcT8KU6KS2f7ZTpeFziYoWigT7HHPnN7Lnjwpqe/exec" as string | null,
     notLive: "Our mailing list isn't live yet. Check back soon!",
     desktop: [
       { type: "app", kind: "mail", label: "contact.mail", at: { x: 12, y: 26 }, mobile: { x: 18, y: 10 } },

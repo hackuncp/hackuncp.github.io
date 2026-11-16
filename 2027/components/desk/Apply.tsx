@@ -3,10 +3,13 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import config, { type ApplyField } from "@/hackuncp.config";
-import { Newsletter } from "./Subscribe";
+import { Honeypot, Newsletter, sendForm } from "./Subscribe";
 import { asset } from "./asset";
 
 const { apply, links } = config;
+
+/** Every question's name in order, so the forms script can give each one a column in the sheet. */
+const columns = apply.steps.flatMap((s) => s.fields.map((f) => f.name)).join(",");
 
 /** "[text](url)" in a label becomes a link that opens in a new tab. */
 function rich(text: string): ReactNode {
@@ -23,6 +26,80 @@ function rich(text: string): ReactNode {
   });
 }
 
+/** The biggest file an upload question takes. The forms script (apps-script/forms.gs) enforces the same limit. */
+const MAX_UPLOAD_MB = 5;
+
+const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+
+/**
+ * A PDF from the applicant's computer. The real file input covers the whole box, invisible,
+ * so clicking, the keyboard and dropping a file onto it all work the way the browser does them.
+ */
+function FileField({ field: f, id, span, label }: { field: ApplyField; id: string; span: string; label: ReactNode }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [problem, setProblem] = useState("");
+
+  // A problem is also set on the input itself, so the step can't be passed until it's fixed.
+  const check = (picked: File | null) => {
+    const isPdf = picked?.type === "application/pdf" || picked?.name.toLowerCase().endsWith(".pdf");
+    const found = !picked
+      ? ""
+      : !isPdf
+        ? "Please choose a PDF file."
+        : picked.size > MAX_UPLOAD_MB * 1024 * 1024
+          ? `That file is larger than ${MAX_UPLOAD_MB} MB. Please choose a smaller PDF.`
+          : "";
+    input.current?.setCustomValidity(found);
+    setProblem(found);
+    setFile(picked);
+  };
+
+  const remove = () => {
+    if (input.current) input.current.value = "";
+    check(null);
+  };
+
+  return (
+    <div className={`setup-field ${span}`}>
+      <label htmlFor={id} className="setup-label">
+        {label}
+      </label>
+      <div className="setup-file" data-state={problem ? "problem" : file ? "chosen" : "empty"}>
+        <input
+          ref={input}
+          id={id}
+          name={f.name}
+          type="file"
+          accept="application/pdf,.pdf"
+          required={f.required}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => check(e.target.files?.[0] ?? null)}
+        />
+        <span className="setup-file-icon" aria-hidden="true">
+          PDF
+        </span>
+        <span className="setup-file-text">
+          <span className="setup-file-name">{file ? file.name : "Choose a file from your computer"}</span>
+          <span id={`${id}-hint`} className="setup-file-hint">
+            {file && !problem ? fileSize(file.size) : `PDF, up to ${MAX_UPLOAD_MB} MB. You can also drop it here.`}
+          </span>
+        </span>
+        {file && (
+          <button type="button" className="setup-file-remove" onClick={remove}>
+            Remove
+          </button>
+        )}
+      </div>
+      {problem && (
+        <p className="setup-file-problem" role="alert">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Field({ field: f }: { field: ApplyField }) {
   const id = `apply-${f.name}`;
   const span = f.wide || f.type === "check" || f.type === "chips" ? "setup-wide" : "";
@@ -34,6 +111,8 @@ function Field({ field: f }: { field: ApplyField }) {
   );
 
   switch (f.type) {
+    case "file":
+      return <FileField field={f} id={id} span={span} label={label} />;
     case "check":
       return (
         <label className={`setup-check ${span}`}>
@@ -135,8 +214,7 @@ function Wizard({ preview }: { preview: boolean }) {
     if (preview || !apply.action) return setStatus("done");
     setStatus("sending");
     try {
-      await fetch(apply.action, { method: "POST", body: new FormData(e.currentTarget), mode: "no-cors" });
-      setStatus("done");
+      setStatus((await sendForm(apply.action, e.currentTarget)) ? "done" : "error");
     } catch {
       setStatus("error");
     }
@@ -144,6 +222,9 @@ function Wizard({ preview }: { preview: boolean }) {
 
   return (
     <form ref={form} noValidate onSubmit={submit} className="setup">
+      <input type="hidden" name="form" value="application" />
+      <input type="hidden" name="columns" value={columns} />
+      <Honeypot />
       <aside className="setup-rail">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={asset("/brand/hackuncp-logo.png")} alt="" width={908} height={682} className="setup-logo" />

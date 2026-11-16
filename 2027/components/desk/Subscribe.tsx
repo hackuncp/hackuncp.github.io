@@ -31,6 +31,45 @@ export function Clock() {
   );
 }
 
+/**
+ * Sends a form to the forms script (apps-script/forms.gs), which answers {"ok":true} once it's
+ * saved in the sheet. URL-encoded, so letters and dashes beyond plain ASCII arrive intact.
+ * An uploaded file goes as its name, plus its contents in base64 under "<question>_file".
+ */
+export async function sendForm(url: string, form: HTMLFormElement) {
+  const body = new URLSearchParams();
+  for (const [name, value] of new FormData(form)) {
+    if (typeof value === "string") body.append(name, value);
+    else if (value.size) {
+      body.append(name, value.name);
+      body.append(`${name}_file`, await base64(value));
+    }
+  }
+  const res = await fetch(url, { method: "POST", body });
+  const reply: { ok?: boolean } = await res.json();
+  return reply.ok === true;
+}
+
+function base64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    // The result is "data:application/pdf;base64,…"; only the part after the comma is the file.
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+/** A field hidden from people. Bots fill in every field, and the forms script skips anything with this one filled. */
+export function Honeypot() {
+  return (
+    <label className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
+      Leave this empty
+      <input name="website" tabIndex={-1} autoComplete="off" />
+    </label>
+  );
+}
+
 /** The mailing-list form. `heading={false}` when the surrounding window already has one. */
 export function Newsletter({ heading = true }: { heading?: boolean }) {
   const inputId = useId();
@@ -41,10 +80,7 @@ export function Newsletter({ heading = true }: { heading?: boolean }) {
     if (!subscribe.action) return setStatus("not-live");
     setStatus("sending");
     try {
-      // The waitlist script answers {"ok":true} once the email is saved in the sheet.
-      const res = await fetch(subscribe.action, { method: "POST", body: new FormData(e.currentTarget) });
-      const reply: { ok?: boolean } = await res.json();
-      setStatus(reply.ok ? "done" : "error");
+      setStatus((await sendForm(subscribe.action, e.currentTarget)) ? "done" : "error");
     } catch {
       setStatus("error");
     }
@@ -66,11 +102,7 @@ export function Newsletter({ heading = true }: { heading?: boolean }) {
       </label>
       <input id={inputId} name="email" type="email" required autoComplete="email" className="newsletter-input" />
       <input type="hidden" name="form" value="waitlist" />
-      {/* Hidden from people; bots fill in every field, and the script skips anything with this one filled. */}
-      <label className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
-        Leave this empty
-        <input name="website" tabIndex={-1} autoComplete="off" />
-      </label>
+      <Honeypot />
       <button type="submit" className="newsletter-button" disabled={status === "sending"}>
         {subscribe.button}
       </button>

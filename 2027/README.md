@@ -48,32 +48,39 @@ Every word, date and link lives in **`hackuncp.config.ts`**. Components never ha
 - **Photos:** the 20 HackUNCP 2026 photos are in `public/photos/2026/` (full size) and `public/photos/2026/thumbs/`. Their file names, alt text and captions are under `photos`.
 - **Prizes:** the guide's Prizes page lists each prize as "To be announced" until the 2027 budget is set. When a prize is confirmed, replace its `detail`. A prize can also show a picture: `image` for a product photo in `public/prizes/` (iPad, AirPods Pro and Lenovo Tab photos are already there, cut from the 2026 award slides without the winners) or `icon` for a drawn pixel icon (`swag`, `earbuds`, `wallet`, `mouse` or `iot`).
 - **Team:** `team.members`. Each person's `group` becomes a folder in the team window's sidebar. Set `photo` to a path under `public/` (for example `/team/jane.jpg`) to replace the pixel avatar.
-- **Sponsors:** add each confirmed sponsor to `sponsors.list` with a logo under `public/sponsors/` and a `tier` (`title`, `gold` or `silver`). Logos show in rows, biggest tier first. While the list is empty, the window shows "logo coming soon" spaces (`sponsors.tiers[].slots` sets how many).
+- **Sponsors:** add each confirmed sponsor to `sponsors.list` with a logo under `public/sponsors/` and a `tier` (`title`, `gold` or `silver`). Logos show in rows, biggest tier first. While the list is empty, the window shows the seven 2026 sponsors from [the 2026 Devpost page](https://hackuncp-2026.devpost.com/) (`sponsors.past`, logos in `public/sponsors/2026/`) under a "2026 sponsors" tag, with a thank-you and a note that the 2027 sponsors will be announced soon. Once the first 2027 sponsor is in `sponsors.list`, the 2026 logos give way to the 2027 rows. A sponsor with no website gets `url: null`.
 - **Posts:** `posts.items` are the "follow along" cards, and the first one shows largest. Their captions also work as ready-to-post Instagram copy.
 - **Application:** `apply` holds the application form (an installer-style "HackUNCP 2027 Setup" with five steps: About you, School, Experience, The weekend, Agreements). Edit the questions in `apply.steps`. It has three states:
   - **Coming soon (now):** "Applications open soon" plus the mailing list.
-  - **Built-in form:** set `apply.action` to a URL that accepts a form POST (Formspree, Getform, Basin, a Google Apps Script…). That opens applications, and every answer is sent there in one submission.
+  - **Built-in form:** set `apply.action` to the forms script's URL (the same one as `subscribe.action`, see [Connect the forms](#connect-the-forms)). That opens applications, and each application is saved as one row in the sheet's **Applications** tab. The applicant sees "Application received" only after the sheet confirms the save.
   - **Outside platform:** set `links.apply` and the window links there instead.
 
   The built-in form has its own page, `/apply/` (`app/apply/page.tsx`). Once it's open, the apply window on the scrolling site and the hero's "Apply now" button lead there. Open `/apply/?apply=preview` to try the form before it's connected. Nothing is sent in preview.
-- **Waitlist (mailing list):** sign-ups go to a Google Sheet through a small Google Apps Script. Set it up with the steps in [Connect the waitlist](#connect-the-waitlist), then put the script's URL in `subscribe.action`. Until then, the form says the list isn't live yet.
+- **Waitlist (mailing list):** sign-ups go to a Google Sheet through a small Google Apps Script. Set it up with the steps in [Connect the forms](#connect-the-forms), then put the script's URL in `subscribe.action`. Until then, the form says the list isn't live yet.
 - **MLH:** once HackUNCP is accepted for the 2027 season, set `mlh.member` to `true` and paste the exact badge image and link from MLH's organizer dashboard into `mlh.badge` and `mlh.href`.
 
 Backgrounds are in `public/backgrounds/` (`home.jpg`, `sponsors.jpg`, `subscribe.jpg`); replace a file to change it. The logo is `public/brand/hackuncp-logo.png`.
 
-### Connect the waitlist
+### Connect the forms
 
-The "Join mailing list" form (in the apply window, and on `/apply/` until applications open) saves each email to a Google Sheet. The script that does it is `apps-script/waitlist.gs`. It runs on Google's servers under the organizer account, so the site needs no server or API key. Use a Google account the organizing team will keep, since the sheet and script belong to it.
+Both forms save to one Google Sheet: the "Join mailing list" form (in the apply window, and on `/apply/` until applications open) and the application on `/apply/`. The script that does it is `apps-script/forms.gs`. It runs on Google's servers under the organizer account, so the site needs no server or API key. Use a Google account the organizing team will keep, since the sheet and script belong to it.
 
-1. In that account, create a new Google Sheet, for example "HackUNCP 2027 waitlist".
-2. In the sheet, open **Extensions → Apps Script**. Delete the sample code, paste in all of `apps-script/waitlist.gs`, and save.
+1. In that account, create a new Google Sheet, for example "HackUNCP 2027".
+2. In the sheet, open **Extensions → Apps Script**. Delete the sample code, paste in all of `apps-script/forms.gs`, and save.
 3. Click **Deploy → New deployment**. Next to "Select type", click the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then click **Deploy**.
-4. Google asks you to authorize the script. Choose the account. If it says "Google hasn't verified this app", click **Advanced**, then **Go to (project name)**. That warning is normal for a script you wrote yourself; it only lets the script add rows to this sheet.
+4. Google asks you to authorize the script. Choose the account. If it says "Google hasn't verified this app", click **Advanced**, then **Go to (project name)**. That warning is normal for a script you run yourself. The screen asks for access to your Google Sheets and Google Drive, because that is how Google groups its permissions. The script itself only adds rows to this sheet and saves uploaded resumes into one Drive folder.
 5. Copy the **Web app URL** (it ends in `/exec`) and set `subscribe.action` to it in `hackuncp.config.ts`. Publish, then sign up once on the live site to check that a row appears in a new **Waitlist** tab.
+6. When it's time to open applications, set `apply.action` to the same URL and publish. Before that, you can walk through the form at `/apply/?apply=preview`; nothing is sent in preview.
 
-Each email is saved once, with the time it signed up; repeat sign-ups are ignored. Share the sheet only with organizers. The form promises "Unsubscribe anytime", so delete a person's row when they ask to be removed. When applications open, copy the Email column into a BCC or mail merge to tell everyone.
+**Waitlist tab:** each email is saved once, with the time it signed up; repeat sign-ups are ignored. The form promises "Unsubscribe anytime", so delete a person's row when they ask to be removed. When applications open, copy the Email column into a BCC or mail merge to tell everyone.
 
-If you change `waitlist.gs` later, paste it in again, then use **Deploy → Manage deployments**, edit the existing deployment, and choose **New version**. That keeps the same URL. A **New deployment** would make a new URL.
+**Applications tab:** one row per application, with the time it was submitted and a column for each question, named after its `name` in `apply.steps` (`first_name`, `school`, `mlh_code_of_conduct`…). The `resume` column holds a link to the applicant's PDF (see below). Questions with several choices, like dietary restrictions, list them in one cell. Agreement boxes show `yes` when ticked. Someone who applies twice gets two rows, so sort by email to find repeats. You can add your own columns, such as "Decision" or "Notes"; new applications leave them blank. A question added to the site later gets a new column at the right. Renaming a question's `name` starts a new column too, so change labels freely but keep names stable once applications open.
+
+**Resumes:** the resume question takes a PDF from the applicant's computer, up to 5 MB. The script saves it in a Google Drive folder called **HackUNCP 2027 resumes**, in the same Google account, and puts a link to the file in the application's `resume` cell. The folder is created the first time someone uploads a resume. Each file is named with the applicant's email followed by their own file name. You can rename or move the folder; the script remembers it. Files that aren't PDFs, or are over 5 MB, are refused, and the applicant is asked to try again. The 5 MB limit is set in two places that must match: `MAX_UPLOAD_MB` in `components/desk/Apply.tsx` and `MAX_UPLOAD_BYTES` in `forms.gs`. A free Google account has 15 GB of storage, which is room for thousands of resumes.
+
+Applications hold personal details (phone numbers, ages, dietary and accessibility needs, resumes), so share the sheet and the resumes folder only with organizers who need them. The resumes folder is private to the account until you share it. The MLH agreements on the form also promise to share applications with MLH as their privacy policy describes.
+
+If you change `forms.gs` later, paste it in again, then use **Deploy → Manage deployments**, edit the existing deployment, and choose **New version**. That keeps the same URL. A **New deployment** would make a new URL. If Google asks you to authorize again (it does when the script starts using something new, like Drive), approve it the same way as in step 4.
 
 ---
 
@@ -118,9 +125,9 @@ components/desk/
   Posts.tsx  Connect.tsx  Subscribe.tsx  Apply.tsx  MlhBadge.tsx
   DeskIcon.tsx  PixelIcons.tsx  Polaroid.tsx  useCountdown.ts
 public/
-  brand/  backgrounds/  photos/2026/
+  brand/  backgrounds/  photos/2026/  sponsors/2026/
 apps-script/
-  waitlist.gs               saves waitlist sign-ups to a Google Sheet (runs in Google Apps Script)
+  forms.gs                  saves waitlist sign-ups and applications to a Google Sheet (runs in Google Apps Script)
 ```
 
 ---
@@ -130,14 +137,14 @@ apps-script/
 Search `hackuncp.config.ts` for `TBD`:
 
 - [ ] Venue: building and room (FAQ)
-- [ ] Application: connect the built-in form (`apply.action`) or link an outside one (`links.apply`)
+- [ ] Application: set `apply.action` to the forms script's URL when applications open (see [Connect the forms](#connect-the-forms)), or link an outside form (`links.apply`)
 - [ ] MLH agreement wording on the application, once MLH membership is confirmed
 - [ ] Contact email (`links.email`) and sponsor contact or prospectus
 - [ ] Instagram, LinkedIn, Discord
-- [ ] Waitlist: deploy `apps-script/waitlist.gs` and set `subscribe.action` (see [Connect the waitlist](#connect-the-waitlist))
+- [ ] Waitlist: deploy `apps-script/forms.gs` and set `subscribe.action` (see [Connect the forms](#connect-the-forms))
 - [ ] MLH 2027 membership and badge
 - [ ] Team names, roles and photos
-- [ ] Confirmed sponsors and logos
+- [ ] Confirmed 2027 sponsors and logos (the 2026 sponsors show until then)
 - [ ] Overnight plan (FAQ)
 - [ ] Schedule times (`schedule.days`)
 - [ ] Hacker guide for 2027: tracks, prizes, team size and submission rules, judging, building, parking, food (`guide.pages`), plus the food FAQ answer
