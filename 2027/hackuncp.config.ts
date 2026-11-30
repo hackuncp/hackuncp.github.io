@@ -91,7 +91,7 @@ const links = {
   /** TBD: the 2027 hacker application. While null, "apply" buttons point to the mailing list. */
   apply: null as string | null,
   /** TBD: the team's contact address. While null, the contact buttons show "email TBD". */
-  email: null as string | null,
+  email: "hackuncp@gmail.com" as string | null,
   /** TBD: sponsorship prospectus or contact. Falls back to the contact email. */
   sponsor: null as string | null,
   /** TBD: Discord invite. */
@@ -336,14 +336,14 @@ export const config = {
     pages: [
       {
         title: "Tracks",
-        intro: "2027 tracks are still being decided. In 2026, every project picked one of four AI tracks:",
+        intro: "HackUNCP 2027 has four AI tracks. Every project picks one:",
         items: [
           { label: "AI for Education" },
           { label: "AI for Healthcare" },
           { label: "AI for Sustainability" },
           { label: "AI for Cybersecurity" },
         ],
-        outro: "Projects could also enter MLH's sponsor categories, like Best Use of Gemini API, on top of their track.",
+        outro: "In 2026, projects could also enter MLH's sponsor categories, like Best Use of Gemini API, on top of their track.",
       },
       {
         title: "Prizes",
