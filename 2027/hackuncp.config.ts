@@ -478,14 +478,16 @@ export const config = {
     body: "HackUNCP is planned and run by a team of student leaders at AI@UNCP.",
     windowTitle: "team",
     // From the 2027 organizer list. `photo` is a path under /public, or null for the pixel avatar.
-    // `group` fills the sidebar in the team window.
+    // `group` fills the sidebar in the team window. "Executives" lists everyone except the "Volunteers" group.
     members: [
       { name: "Prince Aglonoo", role: "Lead Organizer", group: "Leads", photo: "/team/prince-aglonoo.jpg" },
       { name: "Fardin Samin", role: "Co-Lead Organizer", group: "Leads", photo: "/team/fardin-samin.jpg" },
       { name: "Adita Raisa", role: "Marketing Director", group: "Marketing", photo: null },
       { name: "Erica Edem Kankoe", role: "Design and Marketing", group: "Marketing", photo: "/team/erica-kankoe.jpg" },
-      { name: "Maximus Lang", role: "Logistics", group: "Logistics", photo: "/team/maximus-lang.jpg" },
+      { name: "Maximus Lang", role: "Sponsorship", group: "Sponsorship", photo: "/team/maximus-lang.jpg" },
       { name: "Chunchao Lane", role: "Faculty Advisor", group: "Advisor", photo: null },
+      // Volunteers: keep them last so their sidebar entry comes last.
+      { name: "Zahidul Islam", role: "Volunteer", group: "Volunteers", photo: null },
     ] as { name: string; role: string; group: string; photo: string | null }[],
   },
 
@@ -620,8 +622,8 @@ export const config = {
           { name: "last_name", label: "Last name", type: "text", required: true, autoComplete: "family-name" },
           { name: "email", label: "Email", type: "email", required: true, autoComplete: "email", wide: true },
           { name: "phone", label: "Phone number", type: "tel", required: true, autoComplete: "tel" },
-          { name: "age", label: "Age", type: "number", required: true },
           { name: "pronouns", label: "Pronouns", type: "select", options: ["she/her", "he/him", "they/them", "Other", "Prefer not to say"] },
+          { name: "over_18", label: "I am 18 years of age or older.", type: "check", required: true },
         ],
       },
       {

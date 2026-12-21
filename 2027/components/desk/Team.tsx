@@ -7,7 +7,10 @@ import { PixelAvatar } from "./PixelIcons";
 import { asset } from "./asset";
 
 const { team } = config;
-const ALL = "Everyone";
+const ALL = "Executives";
+// Volunteers get their own sidebar entry and are left out of "Executives".
+const VOLUNTEERS = "Volunteers";
+const executives = team.members.filter((m) => m.group !== VOLUNTEERS);
 const groups = [ALL, ...new Set(team.members.map((m) => m.group))];
 // Each group gets its own ring color around the photo.
 const rings = ["#8b7349", "#cfa198", "#7f9f63", "#2f62d6", "#6e402c", "#b8473a"];
@@ -15,7 +18,7 @@ const rings = ["#8b7349", "#cfa198", "#7f9f63", "#2f62d6", "#6e402c", "#b8473a"]
 /** The Finder-style team view: teams in the sidebar, people as icons. */
 export function TeamBody() {
   const [group, setGroup] = useState(ALL);
-  const people = group === ALL ? team.members : team.members.filter((m) => m.group === group);
+  const people = group === ALL ? executives : team.members.filter((m) => m.group === group);
 
   return (
     <>
