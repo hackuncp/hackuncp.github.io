@@ -6,6 +6,7 @@
     column for each question, named after the question's `name` in hackuncp.config.ts.
   - A file an applicant uploads (their resume) is saved as a PDF in a Google Drive folder
     called "HackUNCP 2027 resumes", and the application's row gets a link to it.
+  - Each new waitlist sign-up sends a short email to NOTIFY_EMAIL (repeat sign-ups don't).
 
   It runs in Google Apps Script, not on the website. Setup steps are in the README
   ("Connect the forms"). After changing this file, paste it into the Apps Script
@@ -15,6 +16,8 @@
 const WAITLIST_TAB = "Waitlist";
 const APPLICATIONS_TAB = "Applications";
 const UPLOADS_FOLDER = "HackUNCP 2027 resumes";
+// Who hears about each new waitlist sign-up. Set it to "" to turn the emails off.
+const NOTIFY_EMAIL = "hackuncp@gmail.com";
 const MAX_COLUMNS = 60;
 const MAX_ANSWER = 5000;
 // The website's form has the same limit (MAX_UPLOAD_MB in components/desk/Apply.tsx).
@@ -32,12 +35,33 @@ function saveSignup(fields) {
   const email = cleanEmail(fields.email);
   if (!email) return reply({ ok: false, error: "Invalid email" });
 
-  return withLock(() => {
+  const total = withLock(() => {
     const sheet = tab(WAITLIST_TAB, ["Signed up", "Email"]);
     const saved = sheet.getRange(2, 2, Math.max(sheet.getLastRow() - 1, 1)).getValues().flat();
-    if (!saved.includes(email)) sheet.appendRow([new Date(), email]);
-    return reply({ ok: true });
+    if (saved.includes(email)) return 0;
+    sheet.appendRow([new Date(), email]);
+    return sheet.getLastRow() - 1;
   });
+
+  if (total) notifySignup(email, total);
+  return reply({ ok: true });
+}
+
+/** Emails NOTIFY_EMAIL about a new sign-up. If sending fails, the sign-up is still saved. */
+function notifySignup(email, total) {
+  if (!NOTIFY_EMAIL) return;
+  try {
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      subject: "New HackUNCP waitlist sign-up (" + total + " total)",
+      body:
+        email + " just joined the HackUNCP 2027 waitlist.\n\n" +
+        "The waitlist has " + total + (total === 1 ? " person" : " people") + " on it now.\n" +
+        "See everyone in the Waitlist tab: " + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+    });
+  } catch (e) {
+    console.error("Couldn't send the sign-up email: " + e);
+  }
 }
 
 /*
