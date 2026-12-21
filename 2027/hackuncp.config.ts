@@ -135,15 +135,18 @@ export const config = {
    */
   compare: false,
 
-  /** Page order. Team sits inside about, and posts inside contact. */
+  /**
+   * The top nav's pills, in order. The first four fit on a phone screen without scrolling,
+   * so the most-used ones come first. Team sits inside about, and posts inside contact.
+   */
   nav: [
     { id: "home", label: "home" },
     { id: "about", label: "about" },
     { id: "sponsors", label: "sponsors" },
+    { id: "apply", label: "apply" },
     { id: "schedule", label: "schedule" },
     { id: "faq", label: "faq" },
     { id: "contact", label: "contact" },
-    { id: "apply", label: "apply" },
   ],
 
   hero: {
@@ -474,15 +477,16 @@ export const config = {
     heading: "the organizing team",
     body: "HackUNCP is planned and run by a team of student leaders at AI@UNCP.",
     windowTitle: "team",
-    // TBD: real names, roles and photos. `photo` is a path under /public, or null for the pixel avatar.
+    // From the 2027 organizer list. `photo` is a path under /public, or null for the pixel avatar.
     // `group` fills the sidebar in the team window.
     members: [
-      { name: "Name TBD", role: "Director", group: "Directors", photo: null },
-      { name: "Name TBD", role: "Co-Director", group: "Directors", photo: null },
-      { name: "Name TBD", role: "Sponsorship Lead", group: "Sponsorship", photo: null },
-      { name: "Name TBD", role: "Design Lead", group: "Design", photo: null },
-      { name: "Name TBD", role: "Logistics Lead", group: "Logistics", photo: null },
-      { name: "Name TBD", role: "Development Lead", group: "Development", photo: null },
+      { name: "Prince Aglonoo", role: "Lead Organizer", group: "Leads", photo: "/team/prince-aglonoo.jpg" },
+      { name: "Fardin Samin", role: "Co-Lead Organizer", group: "Leads", photo: null },
+      { name: "Adita Raisa", role: "Marketing Director", group: "Marketing", photo: null },
+      { name: "Erica Edem Kankoe", role: "Design and Marketing", group: "Marketing", photo: "/team/erica-kankoe.jpg" },
+      { name: "Maximus Lang", role: "Logistics", group: "Logistics", photo: "/team/maximus-lang.jpg" },
+      { name: "Zahidul Islam", role: "Organizer", group: "Organizers", photo: null },
+      { name: "Chunchao Lane", role: "Faculty Advisor", group: "Advisor", photo: null },
     ] as { name: string; role: string; group: string; photo: string | null }[],
   },
 

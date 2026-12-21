@@ -46,7 +46,7 @@ export function TeamBody() {
             {people.map((m) => {
               const ring = rings[(groups.indexOf(m.group) - 1) % rings.length];
               return (
-                <li key={`${m.group}-${m.role}`} className="person" style={{ "--ring": ring } as CSSProperties}>
+                <li key={m.name} className="person" style={{ "--ring": ring } as CSSProperties}>
                   <span className="person-photo">
                     {m.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
