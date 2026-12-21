@@ -289,7 +289,7 @@ export const config = {
     upcoming: {
       edition: `${name} ${year}`,
       dates: "March 20–21, 2027",
-      blurb: "Our third year, Saturday 5 PM to Sunday 5 PM. Applications open soon.",
+      blurb: "Our third year, Saturday 5 PM to Sunday 5 PM. Applications are open.",
     },
   },
 
@@ -430,8 +430,8 @@ export const config = {
       },
       { q: "Is there a cost to attend?", a: "No. HackUNCP is free for all participants." },
       {
-        q: "When do applications open?",
-        a: "The opening date will be announced soon. Join the mailing list at the bottom of this page to be notified when applications open.",
+        q: "How do I apply?",
+        a: "Applications are open now. Apply at hackuncp.github.io/apply. Every person on a team applies on their own.",
       },
       {
         q: "Can first-time hackers attend?",
@@ -537,7 +537,7 @@ export const config = {
       {
         photo: "closing-ceremony",
         label: "save the date",
-        caption: "HackUNCP 2027 is official. March 20–21 at UNC Pembroke: 24 hours to build something real. Applications open soon.",
+        caption: "HackUNCP 2027 is official. March 20–21 at UNC Pembroke: 24 hours to build something real. Applications are open.",
       },
       {
         photo: "first-place-aura",
@@ -580,19 +580,19 @@ export const config = {
     The application, styled as an installer ("HackUNCP 2027 Setup"). The form has its own page, /apply,
     and the apply window on the scrolling site links to it. It has three states:
       links.apply set      → applications live on an outside platform; the window links there.
-      apply.action set     → the built-in form below opens on /apply and sends answers to that URL.
-      neither (right now)  → "applications open soon" plus the mailing list.
+      apply.action set     → (right now) the built-in form below opens on /apply and sends answers to that URL.
+      neither              → "applications open soon" plus the mailing list.
     Open /apply/?apply=preview to try the built-in form before it's connected.
   */
   apply: {
     windowTitle: "apply.exe",
     product: `HackUNCP ${year} Setup`,
     /**
-     * TBD: where the built-in form sends answers. Setting it opens applications. Use the same
+     * Where the built-in form sends answers. Setting it opens applications; null closes them. Use the same
      * web app URL (ending in /exec) as `subscribe.action`: the forms script in apps-script/forms.gs
      * saves each application as a row in the sheet's "Applications" tab. See "Connect the forms" in the README.
      */
-    action: null as string | null,
+    action: "https://script.google.com/macros/s/AKfycbxPaoe-3lzJG7SKXpJJZD9KyjxNywcT8KU6KS2f7ZTpeFziYoWigT7HHPnN7Lnjwpqe/exec" as string | null,
     soon: {
       heading: "Applications open soon",
       body: "apply.exe is almost ready. Leave your email and we'll tell you the moment applications open.",
@@ -694,7 +694,7 @@ export const config = {
     ] satisfies { title: string; fields: ApplyField[] }[],
     done: {
       heading: "Application received",
-      body: `Thanks for applying to ${name} ${year}! We'll email you about next steps. See you in Pembroke.`,
+      body: `Thanks for applying to ${name} ${year}! A confirmation email is on its way to you, and we'll email you about next steps. See you in Pembroke.`,
     },
   },
 

@@ -7,6 +7,7 @@
   - A file an applicant uploads (their resume) is saved as a PDF in a Google Drive folder
     called "HackUNCP 2027 resumes", and the application's row gets a link to it.
   - Each new waitlist sign-up sends a short email to NOTIFY_EMAIL (repeat sign-ups don't).
+  - Each applicant gets a confirmation email once their application is saved.
 
   It runs in Google Apps Script, not on the website. Setup steps are in the README
   ("Connect the forms"). After changing this file, paste it into the Apps Script
@@ -18,6 +19,10 @@ const APPLICATIONS_TAB = "Applications";
 const UPLOADS_FOLDER = "HackUNCP 2027 resumes";
 // Who hears about each new waitlist sign-up. Set it to "" to turn the emails off.
 const NOTIFY_EMAIL = "hackuncp@gmail.com";
+// Named in the confirmation email applicants get. Replies to it go to this script's Gmail account.
+const EVENT = "HackUNCP 2027";
+const EVENT_DATES = "March 20–21, 2027";
+const SITE = "https://hackuncp.github.io/";
 const MAX_COLUMNS = 60;
 const MAX_ANSWER = 5000;
 // The website's form has the same limit (MAX_UPLOAD_MB in components/desk/Apply.tsx).
@@ -90,7 +95,7 @@ function saveApplication(fields) {
     links[name] = uploadsFolder().createFile(pdf.setName(email + " " + fileName(first(fields[name])))).getUrl();
   }
 
-  return withLock(() => {
+  withLock(() => {
     const sheet = tab(APPLICATIONS_TAB, ["Submitted"]);
     const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
     const missing = names.filter((name) => !header.includes(name));
@@ -106,8 +111,34 @@ function saveApplication(fields) {
       row[header.indexOf(name)] = asText(answer.slice(0, MAX_ANSWER));
     }
     sheet.appendRow(row);
-    return reply({ ok: true });
   });
+
+  confirmApplication(email, first(fields.first_name));
+  return reply({ ok: true });
+}
+
+/**
+ * Emails the applicant that their application arrived. If sending fails, the application is still saved.
+ * Anyone can type any address into the form, so the email is fixed text: only a plain first name is added.
+ */
+function confirmApplication(email, firstName) {
+  const name = /^[\p{L}][\p{L} '\-]{0,39}$/u.test(firstName.trim()) ? firstName.trim() : "";
+  try {
+    MailApp.sendEmail({
+      to: email,
+      name: "HackUNCP",
+      subject: "We received your " + EVENT + " application",
+      body:
+        "Hi" + (name ? " " + name : "") + ",\n\n" +
+        "Thank you for applying to " + EVENT + ", UNC Pembroke's 24-hour hackathon on " + EVENT_DATES + ".\n\n" +
+        "We have received your application. Our team will review it and email you about next steps. " +
+        "There is nothing else you need to do for now.\n\n" +
+        "If you have any questions, reply to this email.\n\n" +
+        "The HackUNCP team\n" + SITE,
+    });
+  } catch (e) {
+    console.error("Couldn't send the confirmation email: " + e);
+  }
 }
 
 /** The email in lowercase, or null if it isn't one. A cell starting with = + or - would run as a formula, so those are refused too. */
