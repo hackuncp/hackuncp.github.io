@@ -485,7 +485,6 @@ export const config = {
       { name: "Adita Raisa", role: "Marketing Director", group: "Marketing", photo: null },
       { name: "Erica Edem Kankoe", role: "Design and Marketing", group: "Marketing", photo: "/team/erica-kankoe.jpg" },
       { name: "Maximus Lang", role: "Logistics", group: "Logistics", photo: "/team/maximus-lang.jpg" },
-      { name: "Zahidul Islam", role: "Organizer", group: "Organizers", photo: null },
       { name: "Chunchao Lane", role: "Faculty Advisor", group: "Advisor", photo: null },
     ] as { name: string; role: string; group: string; photo: string | null }[],
   },
@@ -495,6 +494,8 @@ export const config = {
     heading: "sponsors",
     tag: `${year} sponsors`,
     comingSoon: `Our ${year} sponsors will be announced soon.`,
+    /** Shown under the logos once some 2027 sponsors are listed. */
+    more: `More ${year} sponsors will be announced soon.`,
     cta: `sponsor HackUNCP ${year}`,
     /** Logo rows, biggest first. `slots` is how many "logo coming soon" spaces show while `list` is empty. */
     tiers: [
@@ -502,9 +503,12 @@ export const config = {
       { id: "gold", slots: 2 },
       { id: "silver", slots: 4 },
     ] as { id: SponsorTier; slots: number }[],
-    // TBD: confirmed 2027 sponsors, e.g. { name: "Acme", logo: "/sponsors/acme.svg", url: "https://acme.com", tier: "gold" }.
-    list: [] as Sponsor[],
-    /** The 2026 sponsors, as listed on the 2026 Devpost page. They show with a thank-you until `list` has the 2027 sponsors. */
+    // Confirmed 2027 sponsors. Logos come from each sponsor's own brand kit.
+    list: [
+      // In-kind (Mobbin Pro for participants and winners). Mobbin asked for a prominent logo linking to mobbin.com.
+      { name: "Mobbin", logo: "/sponsors/2027/mobbin.svg", url: "https://mobbin.com", tier: "gold" },
+    ] as Sponsor[],
+    /** The 2026 sponsors, as listed on the 2026 Devpost page. They show below the 2027 logos with a thank-you. */
     past: {
       tag: "2026 sponsors",
       thanks: `Thank you to the sponsors who made ${name} 2026 possible.`,

@@ -9,8 +9,9 @@ const { sponsors, links, event } = config;
 
 /*
   Sponsor logos in one window on a desktop wallpaper, biggest tier first.
-  Until `sponsors.list` has entries, last year's sponsors show with a thank-you,
-  or, with none of those either, each tier shows "logo coming soon" spaces.
+  This year's logos come first. Last year's sponsors show with a thank-you: on their own
+  until `sponsors.list` has entries, then in a row below. With neither, each tier shows
+  "logo coming soon" spaces.
 */
 function Logo({ sponsor: s }: { sponsor: Omit<Sponsor, "tier"> }) {
   /* eslint-disable-next-line @next/next/no-img-element */
@@ -67,6 +68,22 @@ export function SponsorsBody() {
               </ul>
             );
           })}
+        </div>
+      )}
+
+      {announced && <p className="mt-8 text-center text-[15px] text-ink/60">{sponsors.more}</p>}
+
+      {announced && sponsors.past.list.length > 0 && (
+        <div className="mt-12 border-t border-ink/10 pt-8">
+          <span className="tag-pill">{sponsors.past.tag}</span>
+          <ul className="sponsor-row sponsor-row-past">
+            {sponsors.past.list.map((s) => (
+              <li key={s.name}>
+                <Logo sponsor={s} />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center text-[15px] text-ink/60">{sponsors.past.thanks}</p>
         </div>
       )}
 
