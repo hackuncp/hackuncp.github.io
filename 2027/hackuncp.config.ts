@@ -481,7 +481,7 @@ export const config = {
     // `group` fills the sidebar in the team window.
     members: [
       { name: "Prince Aglonoo", role: "Lead Organizer", group: "Leads", photo: "/team/prince-aglonoo.jpg" },
-      { name: "Fardin Samin", role: "Co-Lead Organizer", group: "Leads", photo: null },
+      { name: "Fardin Samin", role: "Co-Lead Organizer", group: "Leads", photo: "/team/fardin-samin.jpg" },
       { name: "Adita Raisa", role: "Marketing Director", group: "Marketing", photo: null },
       { name: "Erica Edem Kankoe", role: "Design and Marketing", group: "Marketing", photo: "/team/erica-kankoe.jpg" },
       { name: "Maximus Lang", role: "Logistics", group: "Logistics", photo: "/team/maximus-lang.jpg" },
